@@ -1,3 +1,0 @@
-module pacients-orchestrator
-
-go 1.26.1
