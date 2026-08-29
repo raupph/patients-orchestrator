@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"time"
 )
 
@@ -27,24 +28,62 @@ type Session struct {
 	RawText    string        `json:"raw_text"`
 }
 
+// func + (Receiver) + FuncName + (Parameters) + ReturnType
+// func (s Session) SaveToFile() error {
+// 	b, err := json.MarshalIndent(s, "", "\t")
+
+// 	if err != nil {
+// 		return err
+// 	}
+
+// 	err = os.WriteFile("sessions.json", b, 0644)
+
+// 	if err != nil {
+// 		return err
+// 	}
+
+//		fmt.Println("File Saved")
+//		return nil
+//	}
+const sessionsFile string = "sessions.json"
+
+func (s Session) SaveToFile() error {
+
+	file, err := os.OpenFile(sessionsFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
+	if err != nil {
+		return err
+	}
+	//closes de file when the function ends
+	defer file.Close()
+
+	encoder := json.NewEncoder(file)
+	//converts to json and save to file
+	err = encoder.Encode(s)
+
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func LoadSession() ([]Session, error) {
+	var s Session
+
+	os.OpenFile(sessionsFile, os.O_CREATE|os.O_WRONLY, 0644)
+
+}
+
 func main() {
 
-	var newPatient Patient
-
-	newPatient = Patient{
-		ID:    123,
-		Name:  "Jonh Doe",
-		Phone: "051 123321",
-		CPF:   "00000000",
-	}
+	//var newPatient Patient
 
 	var newNotes ClinicalNotes = ClinicalNotes{
 		MainSymptom: "Arm Pain",
 		PainLevel:   10,
 		Procedures:  []string{"none", "none", "none"},
 	}
-	var newSession Session
-	newSession = Session{
+
+	var newSession Session = Session{
 		SessionsID: 0,
 		PatientID:  123,
 		Date:       time.Now(),
@@ -52,24 +91,9 @@ func main() {
 		RawText:    "njfsanfajfnosafoajsfnsjaonfosafnosa",
 	}
 
-	fmt.Printf("%+v\n", newPatient)
-	var result []byte
-	var err error
-
-	result, err = json.Marshal(newPatient)
+	err := newSession.SaveToFile()
 	if err != nil {
-		fmt.Printf("Marshal err: %v", err)
-		return
+		fmt.Printf("Error %v", err)
+
 	}
-
-	result2, err := json.Marshal(newSession)
-
-	if err != nil {
-		fmt.Printf("Marshal err: %v", err)
-		return
-	}
-
-	fmt.Println(string(result2))
-
-	fmt.Println(string(result))
 }
