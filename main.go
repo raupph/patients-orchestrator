@@ -1,32 +1,12 @@
 package main
 
 import (
-	"encoding/json"
 	"fmt"
-	"os"
 	"time"
+
+	"github.com/raupph/patients-orchestrator/domain"
+	"github.com/raupph/patients-orchestrator/storage"
 )
-
-type Patient struct {
-	ID    int    `json:"id"`
-	Name  string `json:"name"`
-	Phone string `json:"phone"`
-	CPF   string `json:"cpf"`
-}
-
-type ClinicalNotes struct {
-	MainSymptom string   `json:"mains_symtom"`
-	PainLevel   int      `json:"pain_level"`
-	Procedures  []string `json:"procedures"`
-}
-
-type Session struct {
-	SessionsID int           `json:"session_id"`
-	PatientID  int           `json:"patient_id"`
-	Date       time.Time     `json:"date"`
-	Notes      ClinicalNotes `json:"clinical_notes"`
-	RawText    string        `json:"raw_text"`
-}
 
 // func + (Receiver) + FuncName + (Parameters) + ReturnType
 // func (s Session) SaveToFile() error {
@@ -45,45 +25,16 @@ type Session struct {
 //		fmt.Println("File Saved")
 //		return nil
 //	}
-const sessionsFile string = "sessions.json"
-
-func (s Session) SaveToFile() error {
-
-	file, err := os.OpenFile(sessionsFile, os.O_CREATE|os.O_WRONLY|os.O_APPEND, 0644)
-	if err != nil {
-		return err
-	}
-	//closes de file when the function ends
-	defer file.Close()
-
-	encoder := json.NewEncoder(file)
-	//converts to json and save to file
-	err = encoder.Encode(s)
-
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
-func LoadSession() ([]Session, error) {
-	var s Session
-
-	os.OpenFile(sessionsFile, os.O_CREATE|os.O_WRONLY, 0644)
-
-}
 
 func main() {
 
-	//var newPatient Patient
-
-	var newNotes ClinicalNotes = ClinicalNotes{
+	var newNotes domain.ClinicalNotes = domain.ClinicalNotes{
 		MainSymptom: "Arm Pain",
 		PainLevel:   10,
 		Procedures:  []string{"none", "none", "none"},
 	}
 
-	var newSession Session = Session{
+	var newSession domain.Session = domain.Session{
 		SessionsID: 0,
 		PatientID:  123,
 		Date:       time.Now(),
@@ -91,9 +42,15 @@ func main() {
 		RawText:    "njfsanfajfnosafoajsfnsjaonfosafnosa",
 	}
 
-	err := newSession.SaveToFile()
+	err := storage.SaveSession(newSession)
 	if err != nil {
 		fmt.Printf("Error %v", err)
 
 	}
+
+	allSessions, err := storage.LoadSession()
+	if err != nil {
+		fmt.Printf("Error %v", err)
+	}
+	fmt.Printf("Sessões carregadas:\n%+v\n", allSessions)
 }
