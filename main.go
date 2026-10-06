@@ -2,10 +2,9 @@ package main
 
 import (
 	"fmt"
-	"time"
+	"net/http"
 
-	"github.com/raupph/patients-orchestrator/domain"
-	"github.com/raupph/patients-orchestrator/storage"
+	"github.com/raupph/patients-orchestrator/handlers"
 )
 
 // func + (Receiver) + FuncName + (Parameters) + ReturnType
@@ -28,29 +27,37 @@ import (
 
 func main() {
 
-	var newNotes domain.ClinicalNotes = domain.ClinicalNotes{
-		MainSymptom: "Arm Pain",
-		PainLevel:   10,
-		Procedures:  []string{"none", "none", "none"},
-	}
+	// var newNotes domain.ClinicalNotes = domain.ClinicalNotes{
+	// 	MainSymptom: "Arm Pain",
+	// 	PainLevel:   10,
+	// 	Procedures:  []string{"none", "none", "none"},
+	// }
 
-	var newSession domain.Session = domain.Session{
-		SessionsID: 0,
-		PatientID:  123,
-		Date:       time.Now(),
-		Notes:      newNotes,
-		RawText:    "njfsanfajfnosafoajsfnsjaonfosafnosa",
-	}
+	// var newSession domain.Session = domain.Session{
+	// 	SessionsID: 0,
+	// 	PatientID:  123,
+	// 	Date:       time.Now(),
+	// 	Notes:      newNotes,
+	// 	RawText:    "njfsanfajfnosafoajsfnsjaonfosafnosa",
+	// }
 
-	err := storage.SaveSession(newSession)
+	// err := storage.SaveSession(newSession)
+	// if err != nil {
+	// 	fmt.Printf("Error %v", err)
+
+	// }
+
+	// allSessions, err := storage.LoadSession()
+	// if err != nil {
+	// 	fmt.Printf("Error %v", err)
+	// }
+	// fmt.Printf("Sessões carregadas:\n%+v\n", allSessions)
+	http.HandleFunc("POST /api/sessions", handlers.CreateSessionHandler)
+	http.HandleFunc("GET /api/sessions", handlers.ListSessionsHandler)
+
+	err := http.ListenAndServe(":8080", nil)
+
 	if err != nil {
-		fmt.Printf("Error %v", err)
-
+		fmt.Printf("Server failed: %v\n", err)
 	}
-
-	allSessions, err := storage.LoadSession()
-	if err != nil {
-		fmt.Printf("Error %v", err)
-	}
-	fmt.Printf("Sessões carregadas:\n%+v\n", allSessions)
 }
