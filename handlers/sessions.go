@@ -23,17 +23,20 @@ func CreateSessionHandler(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "error saving session", http.StatusInternalServerError)
 		return
 	}
+	w.WriteHeader(http.StatusCreated)
 }
 
 func ListSessionsHandler(w http.ResponseWriter, r *http.Request) {
 	sessions, err := storage.LoadSession()
 	if err != nil {
 		http.Error(w, "error reading session", http.StatusInternalServerError)
+		return
 	}
 	//saying that will return a json
 	w.Header().Set("Content-Type", "application/json")
 	err = json.NewEncoder(w).Encode(sessions)
 	if err != nil {
 		http.Error(w, "error encoding sessions", http.StatusInternalServerError)
+		return
 	}
 }

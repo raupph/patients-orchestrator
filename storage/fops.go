@@ -34,7 +34,7 @@ func SaveSession(s domain.Session) error {
 	if err != nil {
 		return err
 	}
-	//closes de file when the function ends
+	//closes the file when the function ends
 	defer file.Close()
 
 	encoder := json.NewEncoder(file)
