@@ -27,7 +27,7 @@ func CreateSessionHandler(w http.ResponseWriter, r *http.Request) {
 }
 
 func ListSessionsHandler(w http.ResponseWriter, r *http.Request) {
-	sessions, err := storage.LoadSession()
+	sessions, err := storage.LoadSessions()
 	if err != nil {
 		http.Error(w, "error reading session", http.StatusInternalServerError)
 		return
@@ -37,6 +37,40 @@ func ListSessionsHandler(w http.ResponseWriter, r *http.Request) {
 	err = json.NewEncoder(w).Encode(sessions)
 	if err != nil {
 		http.Error(w, "error encoding sessions", http.StatusInternalServerError)
+		return
+	}
+}
+
+func CreatePatientHandler(w http.ResponseWriter, r *http.Request) {
+	var p domain.Patient
+	decode := json.NewDecoder(r.Body)
+	err := decode.Decode(&p)
+
+	if err != nil {
+		http.Error(w, "error reading JSON", http.StatusBadRequest)
+		return
+	}
+	fmt.Printf("Patient received: %+v\n", p)
+
+	err = storage.SavePatient(p)
+	if err != nil {
+		http.Error(w, "error saving Patient", http.StatusInternalServerError)
+		return
+	}
+	w.WriteHeader(http.StatusCreated)
+}
+
+func ListPatientsHandler(w http.ResponseWriter, r *http.Request) {
+	patients, err := storage.LoadPatients()
+	if err != nil {
+		http.Error(w, "error reading patients", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+
+	err = json.NewEncoder(w).Encode(patients)
+	if err != nil {
+		http.Error(w, "error encoding patients", http.StatusInternalServerError)
 		return
 	}
 }

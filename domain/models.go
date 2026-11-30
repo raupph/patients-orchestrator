@@ -3,14 +3,15 @@ package domain
 import "time"
 
 type Patient struct {
-	ID    int    `json:"id"`
-	Name  string `json:"name"`
-	Phone string `json:"phone"`
-	CPF   string `json:"cpf"`
+	ID        int    `json:"id"`
+	Name      string `json:"name"`
+	Phone     string `json:"phone"`
+	CPF       string `json:"cpf"`
+	Anamnesis string `json:"anamnesis"`
 }
 
 type ClinicalNotes struct {
-	MainSymptom string   `json:"mains_symtom"`
+	MainSymptom string   `json:"main_symtoms"`
 	PainLevel   int      `json:"pain_level"`
 	Procedures  []string `json:"procedures"`
 }
